@@ -1,0 +1,6 @@
+{
+  "name": "WORMSURVE – Worm Survival",
+  "description": "A 2D survival arcade game demonstrating the Queue (FIFO) data structure through real-time worm movement, food collection, and wall collision mechanics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

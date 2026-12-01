@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORMSURVE – Worm Survival</title>
+  <meta name="description" content="A 2D survival arcade game demonstrating the Queue (FIFO) data structure through real-time worm movement, food collection, and wall collision mechanics." />
+  <meta property="og:title" content="WORMSURVE – Worm Survival" />
+  <meta property="og:description" content="A 2D survival arcade game demonstrating the Queue (FIFO) data structure through real-time worm movement, food collection, and wall collision mechanics." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Navigation -->
+    <header class="top-bar">
+      <button type="button" class="brand-link" id="brand-home-btn" aria-label="Go to Wormsurve Home">
+        WORMSURVE
+      </button>
+
+      <nav class="top-nav" aria-label="Main navigation">
+        <button type="button" class="nav-link active" data-screen="home">Home</button>
+        <button type="button" class="nav-link" data-screen="how-to-play">How to Play</button>
+        <button type="button" class="nav-link" data-screen="about">About Game</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="header-play-btn">
+          Play Game
+        </button>
+      </div>
+    </header>
+
+    <!-- A. HOME SCREEN -->
+    <main id="home-screen" class="screen active" aria-labelledby="home-title">
+      <section class="home-hero">
+        <div class="home-copy">
+          <p class="hero-kicker">DSA Educational Survival Arcade</p>
+          <h1 id="home-title" class="hero-title">WORMSURVE</h1>
+          <p class="hero-subtitle">WORM SURVIVAL</p>
+          <p class="hero-lead">
+            Navigate a dynamic arena where every food ball grows your worm and spawns a new hazard wall. Watch the <strong>Queue (FIFO)</strong> data structure drive every move, growth spurt, and wall impact in real time.
+          </p>
+
+          <div class="home-best-row">
+            <span class="meta-label">Best Score</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <strong id="home-best-score" class="meta-value tabular-nums">0</strong>
+          </div>
+
+          <div class="home-cta-group">
+            <button type="button" class="btn btn-primary btn-lg" id="home-play-btn">
+              Play Game
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="home-how-to-play-btn">
+              How to Play
+            </button>
+            <button type="button" class="btn btn-ghost btn-lg" id="home-about-btn">
+              About Game
+            </button>
+          </div>
+        </div>
+
+        <div class="home-showcase">
+          <div class="showcase-card">
+            <div class="showcase-header">
+              <span>Live FIFO Simulation</span>
+              <span class="showcase-legend">
+                <span class="legend-item"><i class="swatch swatch-worm"></i> Worm</span>
+                <span class="legend-item"><i class="swatch swatch-food"></i> Food</span>
+                <span class="legend-item"><i class="swatch swatch-wall"></i> Wall</span>
+              </span>
+            </div>
+            <canvas id="home-preview-canvas" width="380" height="280" aria-label="Animated preview of Wormsurve gameplay"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-dsa-strip" aria-label="Queue Data Structure Overview">
+        <div class="dsa-card">
+          <h2>Queue (FIFO) Principle</h2>
+          <p>
+            A Queue follows <strong>First In, First Out</strong>. In Wormsurve, the oldest tail segment sits at the <strong>FRONT</strong> and the newest head segment enters at the <strong>REAR</strong>.
+          </p>
+        </div>
+        <div class="dsa-card">
+          <h2>Movement &amp; Growth</h2>
+          <p>
+            Every step performs <code>ENQUEUE</code> at the REAR. Normal steps also perform <code>DEQUEUE</code> at the FRONT. Eating food skips <code>DEQUEUE</code> so your worm grows by one.
+          </p>
+        </div>
+        <div class="dsa-card">
+          <h2>Wall Collision Rule</h2>
+          <p>
+            Hitting a wall does not end the game immediately. Instead, <code>DEQUEUE</code> removes your oldest segment from the FRONT. The game ends only when the Queue is empty.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- B. HOW TO PLAY SCREEN -->
+    <section id="how-to-play-screen" class="screen" aria-labelledby="how-to-title">
+      <div class="info-container">
+        <div class="info-header">
+          <p class="hero-kicker">Player Guide</p>
+          <h1 id="how-to-title" class="section-title">How to Play Wormsurve</h1>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <h2>Survival Rules</h2>
+            <ol class="steps-list">
+              <li>Press <strong>Play Game</strong> to start the countdown and enter the arena.</li>
+              <li>Use <strong>Arrow Keys</strong> or <strong>W, A, S, D</strong> (or the on-screen D-pad on mobile) to steer the worm.</li>
+              <li>Collect bright red <strong>Food Balls</strong> to score points and grow longer.</li>
+              <li>Every collected food ball spawns a new <strong>Orange-Red Wall</strong> in the arena.</li>
+              <li>Hitting a wall removes your oldest worm segment via <strong>DEQUEUE</strong>.</li>
+              <li>Avoid losing all worm segments—when the Queue is empty, the game ends.</li>
+              <li>Survive for as long as possible and beat your Local Storage Best Score.</li>
+            </ol>
+          </div>
+
+          <div class="info-card">
+            <h2>Queue &amp; FIFO Mechanics</h2>
+            <p class="info-prose">
+              Your worm's entire body is stored in a real JavaScript <strong>Queue</strong>.
+            </p>
+            <div class="fifo-diagram" aria-label="Queue diagram showing Front to Rear">
+              <span class="fifo-end fifo-front">FRONT →</span>
+              <span class="fifo-node">Tail (Oldest)</span>
+              <span class="fifo-node">Body</span>
+              <span class="fifo-node">Body</span>
+              <span class="fifo-node fifo-head">Head (Newest)</span>
+              <span class="fifo-end fifo-rear">← REAR</span>
+            </div>
+            <ul class="rule-bullets">
+              <li><strong>Normal Move:</strong> <code>ENQUEUE(newHead)</code> + <code>DEQUEUE(oldestTail)</code></li>
+              <li><strong>Food Collected:</strong> <code>ENQUEUE(newHead)</code> only (Length +1)</li>
+              <li><strong>Wall Collision:</strong> <code>DEQUEUE(oldestTail)</code> (Length -1)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="info-actions">
+          <button type="button" class="btn btn-primary" id="howto-play-btn">Play Game</button>
+          <button type="button" class="btn btn-secondary" id="howto-home-btn">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. ABOUT GAME SCREEN -->
+    <section id="about-screen" class="screen" aria-labelledby="about-title">
+      <div class="info-container">
+        <div class="info-header">
+          <p class="hero-kicker">DSA Educational Project</p>
+          <h1 id="about-title" class="section-title">About Wormsurve</h1>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <h2>Purpose &amp; Design</h2>
+            <p class="info-prose">
+              <strong>WORMSURVE – Worm Survival</strong> bridges classic arcade survival gameplay with fundamental computer science. Instead of treating a worm as passive coordinates, every segment is managed strictly through a <strong>Queue (FIFO)</strong> data structure.
+            </p>
+            <p class="info-prose">
+              As you play, the live <strong>Body Queue</strong> panel mirrors the exact internal state of the Queue—displaying FRONT and REAR pointers, segment coordinates, operation counters, and the latest operation performed.
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h2>Technical Highlights</h2>
+            <ul class="rule-bullets">
+              <li><strong>Pure Web Stack:</strong> Built with HTML5 Canvas, CSS3, and Vanilla JavaScript.</li>
+              <li><strong>Real Queue Class:</strong> Implements <code>enqueue()</code>, <code>dequeue()</code>, <code>front()</code>, <code>rear()</code>, and <code>isEmpty()</code>.</li>
+              <li><strong>Gradual Wall Escalation:</strong> Every food item increases difficulty permanently by adding a new arena wall.</li>
+              <li><strong>Offline Ready:</strong> Saves your Best Score in browser Local Storage and synthesizes sound effects via Web Audio API.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="info-actions">
+          <button type="button" class="btn btn-primary" id="about-play-btn">Play Game</button>
+          <button type="button" class="btn btn-secondary" id="about-home-btn">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. GAME SCREEN -->
+    <section id="game-screen" class="screen" aria-label="Game Arena and Controls">
+      <div class="game-layout">
+        <!-- LEFT SECTION: GAME INFORMATION -->
+        <aside class="panel panel-info" aria-label="Game Information">
+          <div class="panel-heading">
+            <h2>Game Info</h2>
+            <span id="game-state-label" class="state-text">Ready</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-row">
+              <span class="stat-label">Survival Time</span>
+              <span id="stat-time" class="stat-value tabular-nums">00:00</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Food Collected</span>
+              <span id="stat-food" class="stat-value tabular-nums">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Worm Length</span>
+              <span id="stat-length" class="stat-value tabular-nums">3</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Current Score</span>
+              <span id="stat-score" class="stat-value stat-accent tabular-nums">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Best Score</span>
+              <span id="stat-best-score" class="stat-value tabular-nums">0</span>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-title">Game Speed</span>
+            <div class="speed-selector" role="group" aria-label="Select game speed">
+              <button type="button" class="speed-btn" data-speed="slow">Slow</button>
+              <button type="button" class="speed-btn active" data-speed="normal">Normal</button>
+              <button type="button" class="speed-btn" data-speed="fast">Fast</button>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" class="btn btn-secondary" id="pause-resume-btn">Pause</button>
+            <button type="button" class="btn btn-secondary" id="restart-btn">Restart</button>
+            <button type="button" class="btn btn-ghost" id="sound-toggle-btn" aria-pressed="true">Sound: On</button>
+            <button type="button" class="btn btn-ghost" id="game-home-btn">Home</button>
+          </div>
+        </aside>
+
+        <!-- CENTER SECTION: GAME ARENA -->
+        <div class="arena-column">
+          <div class="arena-frame">
+            <canvas id="game-canvas" width="560" height="560" aria-label="Wormsurve game arena"></canvas>
+
+            <!-- Countdown Overlay -->
+            <div id="countdown-overlay" class="canvas-overlay hidden" aria-live="polite">
+              <span id="countdown-number" class="countdown-text">3</span>
+              <span class="countdown-sub">Get Ready</span>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="pause-overlay" class="canvas-overlay hidden" aria-live="polite">
+              <h2 class="overlay-title">Game Paused</h2>
+              <p class="overlay-subtitle">Queue state and survival timer are frozen.</p>
+              <div class="overlay-actions">
+                <button type="button" class="btn btn-primary" id="overlay-resume-btn">Resume</button>
+                <button type="button" class="btn btn-secondary" id="overlay-restart-btn">Restart</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="arena-footer">
+            <span class="arena-hint">Controls: Arrow Keys or W A S D · Space to Pause</span>
+            <span class="arena-walls-count">Walls in Arena: <strong id="wall-count" class="tabular-nums">0</strong></span>
+          </div>
+
+          <!-- Mobile Directional Controls -->
+          <div class="mobile-controls" aria-label="Directional controls">
+            <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Move Up">▲</button>
+            <div class="dpad-middle">
+              <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Move Left">◀</button>
+              <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Move Down">▼</button>
+              <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Move Right">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SECTION: QUEUE VISUALIZATION (DSA EDUCATIONAL PANEL) -->
+        <aside class="panel panel-queue" aria-label="Queue Visualization">
+          <div class="panel-heading">
+            <h2>BODY QUEUE</h2>
+            <span class="queue-fifo-label">FIFO</span>
+          </div>
+
+          <div class="queue-counters">
+            <div class="q-counter">
+              <span class="q-counter-label">Queue Length</span>
+              <strong id="queue-length" class="q-counter-value tabular-nums">3</strong>
+            </div>
+            <div class="q-counter">
+              <span class="q-counter-label">Enqueues</span>
+              <strong id="enqueue-count" class="q-counter-value q-enqueue tabular-nums">0</strong>
+            </div>
+            <div class="q-counter">
+              <span class="q-counter-label">Dequeues</span>
+              <strong id="dequeue-count" class="q-counter-value q-dequeue tabular-nums">0</strong>
+            </div>
+          </div>
+
+          <div class="operation-banner" id="operation-banner">
+            <span class="op-label">Latest Operation</span>
+            <strong id="latest-operation-title" class="op-title">INITIALIZE</strong>
+            <p id="latest-operation-desc" class="op-desc">Initial 3 worm segments enqueued into Body Queue.</p>
+          </div>
+
+          <div class="queue-diagram-legend">
+            <span class="pointer-badge pointer-front">FRONT (Oldest)</span>
+            <span class="pointer-arrow">→</span>
+            <span class="pointer-badge pointer-rear">REAR (Head)</span>
+          </div>
+
+          <div id="queue-list" class="queue-list" aria-live="polite" aria-label="Live worm body queue segments">
+            <!-- Dynamically populated by updateQueueVisualization() -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- GAME OVER MODAL -->
+    <div id="game-over-screen" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+      <div class="modal-card">
+        <p class="hero-kicker">Queue Empty · No Segments Remaining</p>
+        <h2 id="game-over-title" class="game-over-title">GAME OVER</h2>
+        <p id="new-best-banner" class="new-best-banner hidden">New Best Score Achieved!</p>
+
+        <div class="gameover-stats">
+          <div class="go-stat">
+            <span class="go-label">Total Survival Time</span>
+            <strong id="go-time" class="go-value tabular-nums">00:00</strong>
+          </div>
+          <div class="go-stat">
+            <span class="go-label">Food Balls Collected</span>
+            <strong id="go-food" class="go-value tabular-nums">0</strong>
+          </div>
+          <div class="go-stat">
+            <span class="go-label">Final Score</span>
+            <strong id="go-score" class="go-value stat-accent tabular-nums">0</strong>
+          </div>
+          <div class="go-stat">
+            <span class="go-label">Max Worm Length</span>
+            <strong id="go-max-length" class="go-value tabular-nums">3</strong>
+          </div>
+          <div class="go-stat go-stat-wide">
+            <span class="go-label">Best Score</span>
+            <strong id="go-best-score" class="go-value tabular-nums">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="gameover-play-again-btn">Play Again</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="gameover-home-btn">Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
